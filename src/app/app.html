@@ -1,0 +1,137 @@
+<div class="page">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <header>
+    <h1 class="brand">Study Timer</h1>
+    <p class="date-line">{{ today() }}</p>
+    <button class="theme-btn" (click)="toggleTheme()" [title]="isDark ? 'Switch to light mode' : 'Switch to dark mode'">
+      @if (isDark) {
+        <!-- Sun icon -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4.5"/>
+          <line x1="12" y1="2"    x2="12" y2="5"/>
+          <line x1="12" y1="19"   x2="12" y2="22"/>
+          <line x1="4.22" y1="4.22"   x2="6.34" y2="6.34"/>
+          <line x1="17.66" y1="17.66" x2="19.78" y2="19.78"/>
+          <line x1="2"  y1="12" x2="5"  y2="12"/>
+          <line x1="19" y1="12" x2="22" y2="12"/>
+          <line x1="4.22" y1="19.78"  x2="6.34" y2="17.66"/>
+          <line x1="17.66" y1="6.34"  x2="19.78" y2="4.22"/>
+        </svg>
+      } @else {
+        <!-- Moon icon -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      }
+    </button>
+  </header>
+
+  <main>
+    <div class="card timer-card">
+
+      <!-- Progress ring + digits -->
+      <div class="ring-wrap">
+        @let prog = (progress$ | async) ?? 1;
+        @let rem  = (remaining$ | async) ?? 0;
+        @let tot  = (total$ | async) ?? 0;
+
+        <svg class="ring-svg" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+          <circle class="ring-track" cx="110" cy="110" r="96"/>
+          @if (hasTimer()) {
+            <circle class="ring-fill" cx="110" cy="110" r="96"
+              [class.ring-hi]="prog > 0.4"
+              [class.ring-mid]="prog <= 0.4 && prog > 0.2"
+              [class.ring-lo]="prog <= 0.2"
+              [attr.stroke-dashoffset]="(ringOffset$ | async) ?? circumference"/>
+          }
+        </svg>
+
+        <div class="ring-inner">
+          <div class="digits"
+            [class.running]="isRunning$ | async"
+            [class.warn]="prog <= 0.4 && prog > 0.2"
+            [class.crit]="prog <= 0.2 && tot > 0">
+            {{ timer.formatTime(rem) }}
+          </div>
+
+          @if (tot > 0) {
+            <div class="ring-sub">{{ timer.formatTime(tot - rem) }} / {{ timer.formatTime(tot) }}</div>
+          } @else {
+            <div class="ring-sub hint">set a duration below</div>
+          }
+        </div>
+      </div>
+
+      <!-- Start / Pause + Reset -->
+      <div class="controls">
+        <button class="btn btn-primary"
+          (click)="onToggle()"
+          [disabled]="!hasTimer() || ((remaining$ | async) ?? 0) === 0">
+          @if (isRunning$ | async) { Pause } @else { Resume }
+        </button>
+        <button class="btn btn-ghost" (click)="onReset()" [disabled]="!hasTimer()">
+          Reset
+        </button>
+      </div>
+
+      <!-- Set timer -->
+      <div class="set-row">
+        <div class="field">
+          <input class="t-input" type="number" min="0" [(ngModel)]="setHours" placeholder="0"/>
+          <span class="unit">h</span>
+        </div>
+        <span class="colon">:</span>
+        <div class="field">
+          <input class="t-input" type="number" min="0" max="59" [(ngModel)]="setMinutes" placeholder="0"/>
+          <span class="unit">m</span>
+        </div>
+        <button class="btn btn-set" (click)="onSet()">Set &amp; Start</button>
+      </div>
+      @if (setError) {
+        <p class="err-msg">{{ setError }}</p>
+      }
+    </div>
+
+    <!-- Study log -->
+    <section class="card log-card">
+      <div class="log-header">
+        <h2 class="log-title">Study Log</h2>
+        @if (timer.hasTodayData()) {
+          @if (confirmClear) {
+            <div class="clear-confirm">
+              <span class="clear-label">Reset today?</span>
+              <button class="btn-confirm yes" (click)="onClearToday()">Yes</button>
+              <button class="btn-confirm no"  (click)="cancelClear()">No</button>
+            </div>
+          } @else {
+            <button class="btn-clear-today" (click)="onClearToday()" title="Reset today's data">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                <path d="M10 11v6M14 11v6"/>
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+              </svg>
+              Reset today
+            </button>
+          }
+        }
+      </div>
+
+      @let entries = (log$ | async) ?? [];
+      @if (entries.length === 0) {
+        <p class="empty">No sessions yet — complete a session to see it here.</p>
+      } @else {
+        <div class="log-list">
+          @for (entry of entries; track entry.date) {
+            <div class="log-row" [class.today]="entry.date === today()">
+              <span class="log-date">{{ entry.date }}</span>
+              <span class="log-dur">{{ timer.formatDuration(entry.duration) }}</span>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  </main>
+</div>
