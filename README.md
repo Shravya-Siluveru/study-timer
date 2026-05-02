@@ -1,4 +1,4 @@
-# Study Timer
+# Study Timer ( project built in less than 30 minutes with Claude code)
 
 A focused, single-page study timer built with Angular. Tracks your daily study sessions, survives page refreshes, and auto-resets at the start of each new day.
 
@@ -7,11 +7,9 @@ A focused, single-page study timer built with Angular. Tracks your daily study s
 ## Screenshots
 
 ### Dark Theme (Espresso)
-<!-- Add screenshot: docs/dark-theme.png -->
 ![Dark Theme](docs/dark-theme.png)
 
 ### Light Theme
-<!-- Add screenshot: docs/light-theme.png -->
 ![Light Theme](docs/light-theme.png)
 
 ---
