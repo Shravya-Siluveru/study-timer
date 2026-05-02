@@ -14,10 +14,6 @@ A focused, single-page study timer built with Angular. Tracks your daily study s
 <!-- Add screenshot: docs/light-theme.png -->
 ![Light Theme](docs/light-theme.png)
 
-### Study Log
-<!-- Add screenshot: docs/study-log.png -->
-![Study Log](docs/study-log.png)
-
 ---
 
 ## Features
